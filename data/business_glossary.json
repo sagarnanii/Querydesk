@@ -1,0 +1,11 @@
+[
+  {"term":"Outstanding balance","database":"ERP","table":"Payables","keywords":"outstanding unpaid balance payable supplier owe due","definition":"Use Payables, one row per invoice. Sum only positive balance_inr. Payments are aggregated before joining. Values are whole INR."},
+  {"term":"Overdue invoice","database":"ERP","table":"Payables","keywords":"overdue late delayed aging past due","definition":"A positive balance_inr with days_past_due > 0 as of 2025-12-31. Apply stricter day thresholds when requested."},
+  {"term":"Sales revenue","database":"ERP","table":"Sales_Orders","keywords":"sales revenue customer region monthly quarter","definition":"Sum Sales_Orders.amount_inr by ordered_on. The last quarter is October through December 2025. Join Customers on customer_id for region."},
+  {"term":"Budget variance","database":"ERP","table":"Purchase_Orders","keywords":"department spending exceeded budget variance","definition":"Sum order amounts by department for 2025, then subtract Departments.budget_inr once per department. Positive means overspend."},
+  {"term":"Duplicate invoice","database":"ERP","table":"Invoices","keywords":"duplicate repeated invoice reference","definition":"Group by both supplier_id and invoice_number and flag groups with COUNT(*) > 1."},
+  {"term":"Invoice reconciliation","database":"ERP","table":"Invoice_Lines","keywords":"reconcile reconciliation mismatch lines totals discrepancy","definition":"Group Invoice_Lines by invoice_id and sum quantity * unit_price_inr. Compare with Invoices.amount_inr, including missing lines."},
+  {"term":"Reorder","database":"ERP","table":"Inventory","keywords":"stock inventory reorder below","definition":"An item needs restocking when on_hand is less than reorder_level."},
+  {"term":"Revenue","database":"Chinook","table":"Invoice","keywords":"top sales total revenue country billing monthly","definition":"Sum Invoice.Total once per invoice. Use BillingCountry for country breakdowns. Coverage runs from 2009 through 2013."},
+  {"term":"Line revenue","database":"Chinook","table":"InvoiceLine","keywords":"genre artist track album sales revenue reconcile mismatch","definition":"After joining InvoiceLine, sum InvoiceLine.UnitPrice * InvoiceLine.Quantity. Never sum repeated Invoice.Total. Round amounts to two decimal places."}
+]

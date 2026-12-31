@@ -1,0 +1,1264 @@
+[
+  {
+    "database": "ERP",
+    "question": "Show outstanding payments by supplier",
+    "rows": [
+      [
+        "Malabar Systems",
+        802500
+      ],
+      [
+        "Deccan Components",
+        792000
+      ],
+      [
+        "Kaveri Power",
+        741500
+      ],
+      [
+        "Aster Packaging",
+        716500
+      ],
+      [
+        "Cobalt Logistics",
+        542000
+      ],
+      [
+        "Nila Industrial",
+        514000
+      ],
+      [
+        "Indus Metals",
+        470000
+      ],
+      [
+        "Zenith Textiles",
+        301000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Which suppliers have outstanding payments exceeding ₹5 lakh?",
+    "rows": [
+      [
+        "Malabar Systems",
+        802500
+      ],
+      [
+        "Deccan Components",
+        792000
+      ],
+      [
+        "Kaveri Power",
+        741500
+      ],
+      [
+        "Aster Packaging",
+        716500
+      ],
+      [
+        "Cobalt Logistics",
+        542000
+      ],
+      [
+        "Nila Industrial",
+        514000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show invoices overdue by more than 30 days",
+    "rows": [
+      [
+        3,
+        "Malabar Systems",
+        331,
+        79000
+      ],
+      [
+        5,
+        "Aster Packaging",
+        327,
+        149000
+      ],
+      [
+        9,
+        "Deccan Components",
+        319,
+        17000
+      ],
+      [
+        10,
+        "Cobalt Logistics",
+        318,
+        52000
+      ],
+      [
+        15,
+        "Kaveri Power",
+        308,
+        126000
+      ],
+      [
+        20,
+        "Indus Metals",
+        299,
+        121000
+      ],
+      [
+        21,
+        "Aster Packaging",
+        297,
+        30500
+      ],
+      [
+        25,
+        "Deccan Components",
+        289,
+        117000
+      ],
+      [
+        27,
+        "Malabar Systems",
+        286,
+        69000
+      ],
+      [
+        30,
+        "Nila Industrial",
+        280,
+        151000
+      ],
+      [
+        33,
+        "Deccan Components",
+        274,
+        23000
+      ],
+      [
+        35,
+        "Malabar Systems",
+        271,
+        63000
+      ],
+      [
+        39,
+        "Kaveri Power",
+        263,
+        64500
+      ],
+      [
+        40,
+        "Zenith Textiles",
+        261,
+        27000
+      ],
+      [
+        45,
+        "Aster Packaging",
+        252,
+        29000
+      ],
+      [
+        50,
+        "Cobalt Logistics",
+        242,
+        124000
+      ],
+      [
+        51,
+        "Malabar Systems",
+        240,
+        58000
+      ],
+      [
+        55,
+        "Kaveri Power",
+        233,
+        142000
+      ],
+      [
+        57,
+        "Deccan Components",
+        229,
+        68500
+      ],
+      [
+        60,
+        "Indus Metals",
+        224,
+        154000
+      ],
+      [
+        63,
+        "Kaveri Power",
+        218,
+        62000
+      ],
+      [
+        65,
+        "Deccan Components",
+        214,
+        147000
+      ],
+      [
+        69,
+        "Aster Packaging",
+        207,
+        37000
+      ],
+      [
+        70,
+        "Nila Industrial",
+        205,
+        88000
+      ],
+      [
+        75,
+        "Malabar Systems",
+        195,
+        96000
+      ],
+      [
+        80,
+        "Zenith Textiles",
+        186,
+        142000
+      ],
+      [
+        81,
+        "Deccan Components",
+        184,
+        74000
+      ],
+      [
+        85,
+        "Aster Packaging",
+        177,
+        101000
+      ],
+      [
+        87,
+        "Kaveri Power",
+        173,
+        33500
+      ],
+      [
+        90,
+        "Cobalt Logistics",
+        167,
+        50000
+      ],
+      [
+        93,
+        "Aster Packaging",
+        162,
+        39500
+      ],
+      [
+        95,
+        "Kaveri Power",
+        158,
+        55000
+      ],
+      [
+        99,
+        "Malabar Systems",
+        150,
+        34500
+      ],
+      [
+        100,
+        "Indus Metals",
+        148,
+        110000
+      ],
+      [
+        105,
+        "Deccan Components",
+        139,
+        37000
+      ],
+      [
+        110,
+        "Nila Industrial",
+        130,
+        75000
+      ],
+      [
+        111,
+        "Kaveri Power",
+        128,
+        48000
+      ],
+      [
+        115,
+        "Malabar Systems",
+        120,
+        125000
+      ],
+      [
+        117,
+        "Aster Packaging",
+        116,
+        32000
+      ],
+      [
+        120,
+        "Zenith Textiles",
+        111,
+        30000
+      ],
+      [
+        123,
+        "Malabar Systems",
+        105,
+        69500
+      ],
+      [
+        125,
+        "Aster Packaging",
+        101,
+        147000
+      ],
+      [
+        129,
+        "Deccan Components",
+        94,
+        47500
+      ],
+      [
+        130,
+        "Cobalt Logistics",
+        92,
+        144000
+      ],
+      [
+        135,
+        "Kaveri Power",
+        83,
+        106000
+      ],
+      [
+        140,
+        "Indus Metals",
+        73,
+        55000
+      ],
+      [
+        141,
+        "Aster Packaging",
+        71,
+        62000
+      ],
+      [
+        145,
+        "Deccan Components",
+        64,
+        42000
+      ],
+      [
+        147,
+        "Malabar Systems",
+        60,
+        52500
+      ],
+      [
+        150,
+        "Nila Industrial",
+        54,
+        107000
+      ]
+    ],
+    "truncated": true
+  },
+  {
+    "database": "ERP",
+    "question": "Show total outstanding payments",
+    "rows": [
+      [
+        4879500
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Which departments exceeded their 2025 budgets?",
+    "rows": [
+      [
+        "Operations",
+        4105000,
+        2440000,
+        1665000
+      ],
+      [
+        "Technology",
+        3248000,
+        2780000,
+        468000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "How many invoices are overdue?",
+    "rows": [
+      [
+        59
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "How many invoices are there?",
+    "rows": [
+      [
+        192
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show monthly purchasing spend",
+    "rows": [
+      [
+        "2024-12",
+        157000
+      ],
+      [
+        "2025-01",
+        1806000
+      ],
+      [
+        "2025-02",
+        1504000
+      ],
+      [
+        "2025-03",
+        1421000
+      ],
+      [
+        "2025-04",
+        2829000
+      ],
+      [
+        "2025-05",
+        1708000
+      ],
+      [
+        "2025-06",
+        1552000
+      ],
+      [
+        "2025-07",
+        1691000
+      ],
+      [
+        "2025-08",
+        1704000
+      ],
+      [
+        "2025-09",
+        1504000
+      ],
+      [
+        "2025-10",
+        1625000
+      ],
+      [
+        "2025-11",
+        1515000
+      ],
+      [
+        "2025-12",
+        885000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show revenue by region",
+    "rows": [
+      [
+        "South",
+        23934000.0
+      ],
+      [
+        "West",
+        22642000.0
+      ],
+      [
+        "East",
+        22313000.0
+      ],
+      [
+        "North",
+        22244000.0
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show monthly revenue for 2025",
+    "rows": [
+      [
+        "2025-01",
+        3873000
+      ],
+      [
+        "2025-02",
+        3678000
+      ],
+      [
+        "2025-03",
+        4082000
+      ],
+      [
+        "2025-04",
+        3758000
+      ],
+      [
+        "2025-05",
+        4474000
+      ],
+      [
+        "2025-06",
+        3529000
+      ],
+      [
+        "2025-07",
+        3501000
+      ],
+      [
+        "2025-08",
+        3598000
+      ],
+      [
+        "2025-09",
+        3308000
+      ],
+      [
+        "2025-10",
+        3892000
+      ],
+      [
+        "2025-11",
+        3549000
+      ],
+      [
+        "2025-12",
+        3380000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show the top 5 customers by revenue this quarter",
+    "rows": [
+      [
+        "Account 20",
+        1352000
+      ],
+      [
+        "Account 03",
+        767000
+      ],
+      [
+        "Account 08",
+        705000
+      ],
+      [
+        "Account 23",
+        676000
+      ],
+      [
+        "Account 16",
+        596000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Which items need reordering?",
+    "rows": [
+      [
+        "Bearings",
+        7,
+        20
+      ],
+      [
+        "Cables",
+        14,
+        20
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "How many employees are there?",
+    "rows": [
+      [
+        48
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "How many suppliers are there?",
+    "rows": [
+      [
+        8
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "How many customers are there?",
+    "rows": [
+      [
+        24
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show total revenue",
+    "rows": [
+      [
+        91133000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Show employee counts by department",
+    "rows": [
+      [
+        "Facilities",
+        8
+      ],
+      [
+        "Logistics",
+        8
+      ],
+      [
+        "Operations",
+        8
+      ],
+      [
+        "Procurement",
+        8
+      ],
+      [
+        "Sales",
+        8
+      ],
+      [
+        "Technology",
+        8
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Find duplicate supplier invoices",
+    "rows": [
+      [
+        "Cobalt Logistics",
+        "INV-0074",
+        2
+      ],
+      [
+        "Deccan Components",
+        "INV-0017",
+        2
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Reconcile invoice totals with line items",
+    "rows": [
+      [
+        14,
+        76000,
+        76500,
+        -500
+      ],
+      [
+        97,
+        117000,
+        117500,
+        -500
+      ],
+      [
+        119,
+        156000,
+        0,
+        156000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Find payments without an invoice",
+    "rows": [
+      [
+        999,
+        999,
+        2500
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Find overpaid invoices",
+    "rows": [
+      [
+        23,
+        700
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Find overdue invoices with no payment",
+    "rows": [
+      [
+        5,
+        "2025-02-07",
+        149000
+      ],
+      [
+        10,
+        "2025-02-16",
+        52000
+      ],
+      [
+        15,
+        "2025-02-26",
+        126000
+      ],
+      [
+        20,
+        "2025-03-07",
+        121000
+      ],
+      [
+        25,
+        "2025-03-17",
+        117000
+      ],
+      [
+        30,
+        "2025-03-26",
+        151000
+      ],
+      [
+        35,
+        "2025-04-04",
+        63000
+      ],
+      [
+        40,
+        "2025-04-14",
+        27000
+      ],
+      [
+        45,
+        "2025-04-23",
+        29000
+      ],
+      [
+        50,
+        "2025-05-03",
+        124000
+      ],
+      [
+        55,
+        "2025-05-12",
+        142000
+      ],
+      [
+        60,
+        "2025-05-21",
+        154000
+      ],
+      [
+        65,
+        "2025-05-31",
+        147000
+      ],
+      [
+        70,
+        "2025-06-09",
+        88000
+      ],
+      [
+        75,
+        "2025-06-19",
+        96000
+      ],
+      [
+        80,
+        "2025-06-28",
+        142000
+      ],
+      [
+        85,
+        "2025-07-07",
+        101000
+      ],
+      [
+        90,
+        "2025-07-17",
+        50000
+      ],
+      [
+        95,
+        "2025-07-26",
+        55000
+      ],
+      [
+        100,
+        "2025-08-05",
+        110000
+      ],
+      [
+        105,
+        "2025-08-14",
+        37000
+      ],
+      [
+        110,
+        "2025-08-23",
+        75000
+      ],
+      [
+        115,
+        "2025-09-02",
+        125000
+      ],
+      [
+        120,
+        "2025-09-11",
+        30000
+      ],
+      [
+        125,
+        "2025-09-21",
+        147000
+      ],
+      [
+        130,
+        "2025-09-30",
+        144000
+      ],
+      [
+        135,
+        "2025-10-09",
+        106000
+      ],
+      [
+        140,
+        "2025-10-19",
+        55000
+      ],
+      [
+        145,
+        "2025-10-28",
+        42000
+      ],
+      [
+        150,
+        "2025-11-07",
+        107000
+      ],
+      [
+        155,
+        "2025-11-16",
+        126000
+      ],
+      [
+        160,
+        "2025-11-25",
+        77000
+      ],
+      [
+        165,
+        "2025-12-05",
+        60000
+      ],
+      [
+        170,
+        "2025-12-14",
+        126000
+      ],
+      [
+        175,
+        "2025-12-24",
+        38000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Find invoices above three times the average",
+    "rows": [
+      [
+        61,
+        920000
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "ERP",
+    "question": "Find missing invoice references",
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Show the top 5 countries by revenue",
+    "rows": [
+      [
+        "USA",
+        523.06
+      ],
+      [
+        "Canada",
+        303.96
+      ],
+      [
+        "France",
+        195.1
+      ],
+      [
+        "Brazil",
+        190.1
+      ],
+      [
+        "Germany",
+        156.48
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Which genre generates the highest revenue?",
+    "rows": [
+      [
+        "Rock",
+        826.65
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Find the top 5 artists by total sales",
+    "rows": [
+      [
+        "Iron Maiden",
+        138.6
+      ],
+      [
+        "U2",
+        105.93
+      ],
+      [
+        "Metallica",
+        90.09
+      ],
+      [
+        "Led Zeppelin",
+        86.13
+      ],
+      [
+        "Lost",
+        81.59
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Calculate monthly revenue for 2013",
+    "rows": [
+      [
+        "2013-01",
+        37.62
+      ],
+      [
+        "2013-02",
+        27.72
+      ],
+      [
+        "2013-03",
+        37.62
+      ],
+      [
+        "2013-04",
+        33.66
+      ],
+      [
+        "2013-05",
+        37.62
+      ],
+      [
+        "2013-06",
+        37.62
+      ],
+      [
+        "2013-07",
+        37.62
+      ],
+      [
+        "2013-08",
+        37.62
+      ],
+      [
+        "2013-09",
+        37.62
+      ],
+      [
+        "2013-10",
+        37.62
+      ],
+      [
+        "2013-11",
+        49.62
+      ],
+      [
+        "2013-12",
+        38.62
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Which album contains the most tracks?",
+    "rows": [
+      [
+        "Greatest Hits",
+        57
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "What is the average track price by genre?",
+    "rows": [
+      [
+        "Alternative",
+        0.99
+      ],
+      [
+        "Alternative & Punk",
+        0.99
+      ],
+      [
+        "Blues",
+        0.99
+      ],
+      [
+        "Bossa Nova",
+        0.99
+      ],
+      [
+        "Classical",
+        0.99
+      ],
+      [
+        "Comedy",
+        1.99
+      ],
+      [
+        "Drama",
+        1.99
+      ],
+      [
+        "Easy Listening",
+        0.99
+      ],
+      [
+        "Electronica/Dance",
+        0.99
+      ],
+      [
+        "Heavy Metal",
+        0.99
+      ],
+      [
+        "Hip Hop/Rap",
+        0.99
+      ],
+      [
+        "Jazz",
+        0.99
+      ],
+      [
+        "Latin",
+        0.99
+      ],
+      [
+        "Metal",
+        0.99
+      ],
+      [
+        "Opera",
+        0.99
+      ],
+      [
+        "Pop",
+        0.99
+      ],
+      [
+        "R&B/Soul",
+        0.99
+      ],
+      [
+        "Reggae",
+        0.99
+      ],
+      [
+        "Rock",
+        0.99
+      ],
+      [
+        "Rock And Roll",
+        0.99
+      ],
+      [
+        "Sci Fi & Fantasy",
+        1.99
+      ],
+      [
+        "Science Fiction",
+        1.99
+      ],
+      [
+        "Soundtrack",
+        0.99
+      ],
+      [
+        "TV Shows",
+        1.99
+      ],
+      [
+        "World",
+        0.99
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "How many tracks are available?",
+    "rows": [
+      [
+        3503
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "How many invoices are there?",
+    "rows": [
+      [
+        412
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "How many customers are there?",
+    "rows": [
+      [
+        59
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Show total revenue",
+    "rows": [
+      [
+        2328.6
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "How many albums are there?",
+    "rows": [
+      [
+        347
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "How many artists are there?",
+    "rows": [
+      [
+        275
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "How many genres are there?",
+    "rows": [
+      [
+        25
+      ]
+    ],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Reconcile invoice totals with line items",
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "database": "Chinook",
+    "question": "Find tracks without an album",
+    "rows": [],
+    "truncated": false
+  }
+]

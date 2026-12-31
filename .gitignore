@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.venv/
+.env
+.env.*
+!.env.example
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+checkpoints/
+.runtime/
+*.db-*
+.pytest_cache/
+.ruff_cache/
+.DS_Store

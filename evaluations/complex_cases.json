@@ -1,0 +1,57 @@
+{
+  "regions": {
+    "question": "For each region compare Q4 2024 and Q4 2025 sales revenue. Show both totals in INR and the year-over-year percentage change rounded to 2 decimals. Sort by growth rate, highest first.",
+    "sql": "WITH q4_2024 AS (SELECT c.region, SUM(s.amount_inr) AS revenue_2024 FROM Sales_Orders AS s JOIN Customers AS c ON s.customer_id = c.customer_id WHERE s.ordered_on >= '2024-10-01' AND s.ordered_on <= '2024-12-31' GROUP BY c.region), q4_2025 AS (SELECT c.region, SUM(s.amount_inr) AS revenue_2025 FROM Sales_Orders AS s JOIN Customers AS c ON s.customer_id = c.customer_id WHERE s.ordered_on >= '2025-10-01' AND s.ordered_on <= '2025-12-31' GROUP BY c.region) SELECT COALESCE(y24.region, y25.region) AS region, COALESCE(y24.revenue_2024, 0) AS revenue_2024_inr, COALESCE(y25.revenue_2025, 0) AS revenue_2025_inr, ROUND(100.0 * (COALESCE(y25.revenue_2025, 0) - COALESCE(y24.revenue_2024, 0)) / NULLIF(y24.revenue_2024, 0), 2) AS yoy_percentage_change FROM q4_2024 AS y24 FULL OUTER JOIN q4_2025 AS y25 ON y24.region = y25.region ORDER BY yoy_percentage_change DESC",
+    "answer": "In the North region, sales revenue went from 1,991,000 INR in Q4 2024 to 3,562,000 INR in Q4 2025, marking a 78.91% increase, while the West region grew by 9.02% to 3,094,000 INR. Meanwhile, the South and East regions saw declines of 14.53% and 44.56%, ending with revenues of 1,929,000 INR and 2,236,000 INR respectively."
+  },
+  "top_two": {
+    "question": "Take just the two fastest growing regions from that ranking. What were their combined sales in each of those quarters and the percentage growth of the combined total, rounded to two decimals?",
+    "sql": "WITH q4_2024 AS (SELECT c.region, SUM(s.amount_inr) AS revenue_2024 FROM Sales_Orders AS s JOIN Customers AS c ON s.customer_id = c.customer_id WHERE s.ordered_on >= '2024-10-01' AND s.ordered_on <= '2024-12-31' GROUP BY c.region), q4_2025 AS (SELECT c.region, SUM(s.amount_inr) AS revenue_2025 FROM Sales_Orders AS s JOIN Customers AS c ON s.customer_id = c.customer_id WHERE s.ordered_on >= '2025-10-01' AND s.ordered_on <= '2025-12-31' GROUP BY c.region), ranked_regions AS (SELECT COALESCE(y24.region, y25.region) AS region, COALESCE(y24.revenue_2024, 0) AS revenue_2024_inr, COALESCE(y25.revenue_2025, 0) AS revenue_2025_inr, ROUND(100.0 * (COALESCE(y25.revenue_2025, 0) - COALESCE(y24.revenue_2024, 0)) / NULLIF(y24.revenue_2024, 0), 2) AS yoy_percentage_change FROM q4_2024 AS y24 FULL OUTER JOIN q4_2025 AS y25 ON y24.region = y25.region ORDER BY yoy_percentage_change DESC LIMIT 2), combined AS (SELECT SUM(revenue_2024_inr) AS total_revenue_2024, SUM(revenue_2025_inr) AS total_revenue_2025 FROM ranked_regions) SELECT total_revenue_2024, total_revenue_2025, ROUND(100.0 * (total_revenue_2025 - total_revenue_2024) / NULLIF(total_revenue_2024, 0), 2) AS combined_yoy_percentage_change FROM combined",
+    "answer": "For the two fastest growing regions, the combined sales were 4,829,000 INR in Q4 2024 and 6,656,000 INR in Q4 2025, resulting in a combined percentage growth of 37.83%."
+  },
+  "suppliers": {
+    "question": "Which three suppliers have the highest outstanding amounts on invoices more than 90 days overdue? Show supplier name, invoice count and outstanding INR, largest balance first.",
+    "sql": "SELECT s.supplier, COUNT(p.invoice_id) AS invoice_count, SUM(p.balance_inr) AS outstanding_inr FROM Payables AS p JOIN Suppliers AS s ON p.supplier_id = s.supplier_id WHERE p.balance_inr > 0 AND p.days_past_due > 90 GROUP BY s.supplier_id, s.supplier ORDER BY outstanding_inr DESC LIMIT 3",
+    "answer": "The three suppliers with the highest outstanding amounts on invoices more than 90 days overdue are Malabar Systems with 8 invoices totaling 594,000 INR, Aster Packaging with 8 invoices totaling 565,000 INR, and Deccan Components with 8 invoices totaling 531,000 INR."
+  },
+  "share": {
+    "question": "What percentage of all money outstanding on invoices more than 90 days overdue is owed to those three suppliers together? Give their subtotal, the all-supplier total and the percentage rounded to two decimals.",
+    "sql": "WITH top_three AS (SELECT s.supplier_id, SUM(p.balance_inr) AS outstanding_inr FROM Payables AS p JOIN Suppliers AS s ON p.supplier_id = s.supplier_id WHERE p.balance_inr > 0 AND p.days_past_due > 90 GROUP BY s.supplier_id ORDER BY outstanding_inr DESC LIMIT 3), all_suppliers AS (SELECT SUM(p.balance_inr) AS total_outstanding_inr FROM Payables AS p WHERE p.balance_inr > 0 AND p.days_past_due > 90), top_sum AS (SELECT SUM(outstanding_inr) AS subtotal_inr FROM top_three) SELECT t.subtotal_inr, a.total_outstanding_inr, ROUND(100.0 * t.subtotal_inr / NULLIF(a.total_outstanding_inr, 0), 2) AS percentage FROM top_sum AS t, all_suppliers AS a",
+    "answer": "The top three suppliers are owed a subtotal of 1690000 INR out of an all-supplier total of 3489000 INR, which amounts to 48.44% of all money outstanding on invoices more than 90 days overdue."
+  },
+  "partial": {
+    "question": "For those same three suppliers, restrict that overdue set to partially paid invoices only. How many such invoices are there altogether and what is their remaining balance in INR?",
+    "sql": "WITH top_three AS (SELECT s.supplier_id FROM Payables AS p JOIN Suppliers AS s ON p.supplier_id = s.supplier_id WHERE p.balance_inr > 0 AND p.days_past_due > 90 GROUP BY s.supplier_id ORDER BY SUM(p.balance_inr) DESC LIMIT 3) SELECT COUNT(p.invoice_id) AS invoice_count, SUM(p.balance_inr) AS remaining_balance_inr FROM Payables AS p JOIN top_three AS t ON p.supplier_id = t.supplier_id WHERE p.balance_inr > 0 AND p.days_past_due > 90 AND p.paid_inr > 0",
+    "answer": "There are 14 such invoices with a total remaining balance of 679,000 INR."
+  },
+  "exceptions": {
+    "question": "Reconcile each invoice to its line items and show only discrepancies. Include invoices without lines, using zero for their line total. List invoice ID, supplier name, billed amount, line total, and billed minus line total in INR, ordered by ID.",
+    "sql": "SELECT i.invoice_id, s.supplier, i.amount_inr AS billed_amount, COALESCE(l.line_total, 0) AS line_total, i.amount_inr - COALESCE(l.line_total, 0) AS discrepancy_inr FROM Invoices AS i JOIN Suppliers AS s ON i.supplier_id = s.supplier_id LEFT JOIN (SELECT invoice_id, SUM(quantity * unit_price_inr) AS line_total FROM Invoice_Lines GROUP BY invoice_id) AS l ON i.invoice_id = l.invoice_id WHERE i.amount_inr <> COALESCE(l.line_total, 0) ORDER BY i.invoice_id",
+    "answer": "There are 3 invoices with discrepancies between their billed amounts and line totals. The results show invoice IDs 14, 97, and 119 with discrepancies of -500 INR, -500 INR, and 156,000 INR respectively."
+  },
+  "signed_absolute": {
+    "question": "For those discrepancies what are the net signed difference and the sum of the absolute differences in INR?",
+    "sql": "WITH discrepancy_cte AS (SELECT i.amount_inr - COALESCE(l.line_total, 0) AS discrepancy_inr FROM Invoices AS i JOIN Suppliers AS s ON i.supplier_id = s.supplier_id LEFT JOIN (SELECT invoice_id, SUM(quantity * unit_price_inr) AS line_total FROM Invoice_Lines GROUP BY invoice_id) AS l ON i.invoice_id = l.invoice_id WHERE i.amount_inr <> COALESCE(l.line_total, 0)) SELECT SUM(discrepancy_inr) AS net_signed_difference_inr, SUM(ABS(discrepancy_inr)) AS sum_of_absolute_differences_inr FROM discrepancy_cte",
+    "answer": "For the discrepancies, the net signed difference is 155,000 INR and the sum of the absolute differences is 157,000 INR."
+  },
+  "with_lines": {
+    "question": "Recalculate those two totals excluding invoices that have no line items.",
+    "sql": "WITH discrepancy_cte AS (SELECT i.amount_inr - COALESCE(l.line_total, 0) AS discrepancy_inr FROM Invoices AS i JOIN Suppliers AS s ON i.supplier_id = s.supplier_id JOIN (SELECT invoice_id, SUM(quantity * unit_price_inr) AS line_total FROM Invoice_Lines GROUP BY invoice_id) AS l ON i.invoice_id = l.invoice_id WHERE i.amount_inr <> l.line_total) SELECT SUM(discrepancy_inr) AS net_signed_difference_inr, SUM(ABS(discrepancy_inr)) AS sum_of_absolute_differences_inr FROM discrepancy_cte",
+    "answer": "Excluding invoices with no line items, the net signed difference is -1000 INR and the sum of absolute differences is 1000 INR."
+  },
+  "no_matches": {
+    "question": "From those same discrepancies with line items, keep only ones where the absolute difference exceeds 1000 INR. Give the invoice count, total absolute difference in INR (zero if none), and average absolute difference (leave undefined if none).",
+    "sql": "WITH discrepancy_cte AS (SELECT i.amount_inr - l.line_total AS discrepancy_inr FROM Invoices AS i JOIN Suppliers AS s ON i.supplier_id = s.supplier_id JOIN (SELECT invoice_id, SUM(quantity * unit_price_inr) AS line_total FROM Invoice_Lines GROUP BY invoice_id) AS l ON i.invoice_id = l.invoice_id WHERE i.amount_inr <> l.line_total), filtered_discrepancies AS (SELECT ABS(discrepancy_inr) AS abs_diff FROM discrepancy_cte WHERE ABS(discrepancy_inr) > 1000) SELECT COUNT(*) AS invoice_count, COALESCE(SUM(abs_diff), 0) AS total_absolute_difference_inr, AVG(abs_diff) AS average_absolute_difference_inr FROM filtered_discrepancies",
+    "answer": null
+  },
+  "large_orders": {
+    "question": "Show revenue by region for sales orders worth at least 100000 INR each. Include order counts and sort by revenue descending.",
+    "sql": "SELECT c.region, SUM(s.amount_inr) AS revenue_inr, COUNT(s.order_id) AS order_count FROM Sales_Orders AS s JOIN Customers AS c ON s.customer_id = c.customer_id WHERE s.amount_inr >= 100000 GROUP BY c.region ORDER BY revenue_inr DESC",
+    "answer": "The South region generated the highest revenue at 20,816,000 INR from 115 orders, followed by the East with 18,715,000 INR from 109 orders, the North with 18,307,000 INR from 110 orders, and the West with 17,231,000 INR from 99 orders, considering only sales orders worth at least 100,000 INR each."
+  },
+  "large_orders_2024": {
+    "question": "Only for 2024",
+    "sql": "SELECT c.region, SUM(s.amount_inr) AS revenue_inr, COUNT(s.order_id) AS order_count FROM Sales_Orders AS s JOIN Customers AS c ON s.customer_id = c.customer_id WHERE s.amount_inr >= 100000 AND s.ordered_on >= '2024-01-01' AND s.ordered_on <= '2024-12-31' GROUP BY c.region ORDER BY revenue_inr DESC",
+    "answer": "In 2024, for orders of 100,000 INR or more, the South region led with a revenue of 11,177,000 INR across 59 orders, followed by the East with 9,717,000 INR (57 orders), the North with 8,970,000 INR (55 orders), and the West with 8,946,000 INR (52 orders)."
+  }
+}

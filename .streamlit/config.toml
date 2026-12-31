@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#087966"
+backgroundColor = "#f8fafb"
+secondaryBackgroundColor = "#ecf1f4"
+textColor = "#162f42"
+font = "sans serif"
+borderColor = "#dce6ea"
+baseRadius = "0.65rem"
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f4f6"
+
+[browser]
+gatherUsageStats = false
