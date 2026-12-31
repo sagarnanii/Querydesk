@@ -13,7 +13,7 @@ uv sync --locked
 uv run streamlit run app.py --server.address 127.0.0.1
 ```
 
-If you have a working virtual environment, start it directly with `.venv/bin/streamlit run app.py --server.address 127.0.0.1`. Alternatively, install the application dependencies with `python -m pip install -r requirements.txt` inside a Python 3.13 virtual environment. Open [Query Desk](http://127.0.0.1:8501).
+If you have a working virtual environment, start it directly with `.venv/bin/streamlit run app.py --server.address 127.0.0.1`. Alternatively, install the application dependencies with `python -m pip install -r requirements.txt` inside a Python 3.13 virtual environment. Open Query Desk.
 
 Start with **Enterprise ERP → Manager → Offline**. Choose **Show outstanding payments by supplier**, inspect the SQL, and click **Approve & execute**. Select **Only above ₹5 lakh** for the follow-up. Switch to **Data quality** to review exception queries. Changing role, database or engine clears the conversation and cancels pending reviews.
 
