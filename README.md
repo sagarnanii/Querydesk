@@ -2,7 +2,7 @@
 
 Query Desk helps an analyst inspect supplier balances, reconcile invoices and explore sales through reviewed SQL. A LangGraph workflow connects a Streamlit interface, role-filtered schema discovery, business definitions, SQLGlot checks, human approval, SQLite and Plotly.
 
-**[Three-minute interview walkthrough](INTERVIEW.md)** · [Example questions](sql_backend/catalog.py) · [Expected results](evaluations/benchmark.json)
+ · [Example questions](sql_backend/catalog.py) · [Expected results](evaluations/benchmark.json)
 
 ## Run locally
 
