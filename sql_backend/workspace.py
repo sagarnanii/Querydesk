@@ -1,10 +1,14 @@
+from contextlib import nullcontext
 from uuid import uuid4
 
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from .audit import write_event
+from .config import UPLOAD
 from .graph import builder
+from .uploads import use_dataset
 
 STEPS = {
     "input_guardrail": "Check request",
@@ -21,7 +25,11 @@ STEPS = {
 class Conversation:
     """Server-side session scope. UI inputs cannot supply graph state or checkpoint IDs."""
 
-    def __init__(self, directory, session_id, database, role, mode):
+    def __init__(self, directory, session_id, database, role, mode, *, dataset=None):
+        if (database == UPLOAD) != (dataset is not None):
+            raise ValueError("The selected data source and upload must match.")
+        self.dataset = dataset
+        self._memory = InMemorySaver() if dataset is not None else None
         self.session_id = session_id
         self.thread = uuid4().hex
         self.database, self.role, self.mode = database, role, mode
@@ -32,12 +40,17 @@ class Conversation:
         self.history = []
         self.steps = []
 
+    def _saver(self):
+        if self._memory is not None:
+            return nullcontext(self._memory)
+        return SqliteSaver.from_conn_string(self.path)
+
     @property
     def pending(self):
         return self.state.get("status") == "valid"
 
     def clear(self):
-        with SqliteSaver.from_conn_string(self.path) as saver:
+        with self._saver() as saver:
             saver.delete_thread(self.thread)
         self.history.clear()
         self.state = {}
@@ -47,8 +60,17 @@ class Conversation:
         if self.pending:
             raise ValueError("Resolve the open review first.")
         self.steps = []
+        previous = {}
+        if self._memory is not None:
+            # Only the active approval needs checkpoints. Keep bounded conversation context.
+            self._memory = InMemorySaver()
+            previous = {
+                "scope": self.state.get("scope", ""),
+                "memory": self.state.get("memory", []),
+            }
         return self._run(
             {
+                **previous,
                 "question": question,
                 "database": self.database,
                 "role": self.role,
@@ -75,7 +97,7 @@ class Conversation:
         """Restore a finished checkpoint after a rerun interrupted the UI during approval."""
         if not self.pending:
             return False
-        with SqliteSaver.from_conn_string(self.path) as saver:
+        with self._saver() as saver:
             saved = builder.compile(checkpointer=saver).get_state(self.config)
         if (
             not self._same_request(saved)
@@ -89,7 +111,7 @@ class Conversation:
         return True
 
     def _run(self, payload, callback, on_rows=None):
-        with SqliteSaver.from_conn_string(self.path) as saver:
+        with use_dataset(self.dataset), self._saver() as saver:
             agent = builder.compile(checkpointer=saver)
             if isinstance(payload, Command):
                 saved = agent.get_state(self.config)
@@ -116,7 +138,8 @@ class Conversation:
 
     def _record(self, state):
         self.state = state
-        write_event(self.audit, self.session_id, self.state)
+        if self.database != UPLOAD:
+            write_event(self.audit, self.session_id, self.state)
         if not self.pending:
             self.history.insert(
                 0,

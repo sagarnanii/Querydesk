@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import sqlite3
 from uuid import uuid4
 
 import pandas as pd
@@ -12,9 +13,10 @@ from evaluations.run import CASES, evaluate
 from sql_backend import model
 from sql_backend.audit import events, runtime_dir, usage_summary
 from sql_backend.catalog import BALANCES, COUNTRIES, REGIONS, THRESHOLD, checks, examples
-from sql_backend.config import DATABASES, MAX_QUESTION_LENGTH, ROLES
+from sql_backend.config import DATA, DATABASES, MAX_QUESTION_LENGTH, ROLES, UPLOAD
 from sql_backend.formatting import display, label
 from sql_backend.tools import schema_for
+from sql_backend.uploads import MAX_MB, import_dataset, use_dataset
 from sql_backend.visualization import chart_options, csv_bytes, default_measures, figure
 from sql_backend.workspace import Conversation
 
@@ -47,14 +49,62 @@ if fixed and fixed not in ROLES:
     st.error("Invalid ANALYST_FIXED_ROLE. Use Analyst, Manager or Admin.")
     st.stop()
 
+
+def select_upload():
+    ss.source = UPLOAD
+    ss.page = "Ask"
+
+
+def get_upload():
+    st.caption(
+        "Use non-sensitive data only. Files are processed in server memory for this session."
+    )
+    file = st.file_uploader(
+        "Upload a CSV or TSV", type=["csv", "tsv"], max_upload_size=MAX_MB, key="input_data"
+    )
+    if file is None:
+        ss.pop("dataset", None)
+        ss.pop("upload_id", None)
+        return None
+    if ss.get("upload_id") != file.file_id:
+        ss.pop("dataset", None)
+        ss.pop("upload_id", None)
+        try:
+            ss.dataset = import_dataset(file.name, file.getvalue())
+        except ValueError as exc:
+            st.error(str(exc))
+            return None
+        except sqlite3.Error:
+            st.error("Could not import this table. Check the encoding and column names.")
+            return None
+        ss.upload_id = file.file_id
+    return ss.dataset
+
+
 gemini_choice = model.GEMINI_MODELS[0]
 with st.sidebar:
     st.markdown('<div class="brand"><b>↗</b>Query Desk</div>', unsafe_allow_html=True)
     database = st.selectbox(
         "Database",
-        list(DATABASES),
-        format_func=lambda d: {"ERP": "Enterprise ERP", "Chinook": "Chinook Music"}[d],
+        [*DATABASES, UPLOAD],
+        key="source",
+        format_func=lambda d: {
+            "ERP": "Enterprise ERP",
+            "Chinook": "Chinook Music",
+            UPLOAD: "Upload dataset",
+        }[d],
     )
+    dataset = None
+    if database == UPLOAD:
+        dataset = get_upload()
+        if dataset is not None:
+            st.caption(f"{dataset.count:,} rows · {len(dataset.columns)} columns · Table `dataset`")
+    else:
+        ss.pop("dataset", None)
+        ss.pop("upload_id", None)
+        st.button(
+            "Upload dataset", icon=":material/upload_file:", width="stretch", on_click=select_upload
+        )
     if fixed:
         role = fixed
         st.caption(f"Fixed access · {role}")
@@ -85,35 +135,73 @@ with st.sidebar:
             "Sends questions, permitted schema, recent approved SQL and approved results for AI analysis."
         )
     else:
-        st.caption("Curated SQL templates · no API calls")
+        st.caption(
+            "Column-based questions · no API calls"
+            if database == UPLOAD
+            else "Curated SQL templates · no API calls"
+        )
     st.divider()
     pages = ["Ask", "Data quality", "Schema", "History", "Evaluation"] + (
         ["Audit"] if role == "Admin" else []
     )
+    if database == UPLOAD:
+        pages = ["Ask", "Data quality", "Schema", "History"]
+    if ss.get("page") not in pages:
+        ss.page = "Ask"
     page = st.radio("Workspace", pages, key="page")
     fresh = st.button("New conversation", icon=":material/add:", width="stretch")
-    st.caption("Read-only SQLite · sample data")
+    st.caption(
+        "Read-only SQLite · session upload"
+        if database == UPLOAD
+        else "Read-only SQLite · sample data"
+    )
     if not fixed:
         st.caption("Role simulator · local demo only")
 credentials = ss.get("provider_credentials") if mode == "Live AI" else None
 need_key = mode == "Live AI" and not credentials and not model.configured()
 scope = (database, role, mode)
 connection_id = credentials[0] if credentials else None
-if fresh or ss.get("scope") != scope or ss.get("connection_id") != connection_id:
+if (
+    fresh
+    or ss.get("scope") != scope
+    or ss.get("connection_id") != connection_id
+    or ss.get("active_file") != ss.get("upload_id")
+):
     if "conversation" in ss:
         previous = ss.conversation
         if previous.pending:
             previous.decide("reject", "")
         previous.clear()
+    ss.active_file = ss.get("upload_id")
     ss.scope = scope
     ss.connection_id = connection_id
-    ss.conversation = Conversation(runtime_dir(), ss.session_id, *scope)
+    ss.pop("conversation", None)
     ss.pop("display_page", None)
+if database == UPLOAD and dataset is None:
+    st.title("Upload a dataset")
+    st.write("Choose a CSV or TSV file in the sidebar. Include a header row and save it as UTF-8.")
+    st.caption(
+        "Up to 5 MB · 50,000 rows · 64 columns · 500,000 cells. For Excel, export a sheet as CSV UTF-8."
+    )
+    st.download_button(
+        "Download example CSV",
+        (DATA / "deliveries.csv").read_bytes(),
+        "deliveries.csv",
+        "text/csv",
+    )
+    st.stop()
+if dataset is not None and not dataset.permitted(role):
+    st.warning("This role has no visible columns. Choose another dataset.")
+    st.stop()
+if "conversation" not in ss:
+    ss.conversation = Conversation(runtime_dir(), ss.session_id, *scope, dataset=dataset)
 elif not isinstance(ss.conversation, Conversation):
     # A Streamlit code rerun can retain the old class and its module-level graph.
     # Rebind to the current graph so it sees the same session credential context as the UI.
     previous = ss.conversation
-    current = Conversation(runtime_dir(), ss.session_id, *scope)
+    current = Conversation(runtime_dir(), ss.session_id, *scope, dataset=dataset)
+    if dataset is not None:
+        current._memory = previous._memory
     current.thread = previous.thread
     current.config = previous.config
     current.state = previous.state
@@ -130,6 +218,8 @@ def heading(title, description):
         if database == "ERP"
         else "CHINOOK MUSIC &nbsp;/&nbsp; 2009 – 2013"
     )
+    if dataset is not None:
+        tag = f"UPLOADED DATA &nbsp;/&nbsp; {dataset.count:,} ROWS"
     st.markdown(
         f'<div class="eyebrow">QUERY DESK &nbsp;/&nbsp; {tag} &nbsp;·&nbsp; {mode.upper()}</div>',
         unsafe_allow_html=True,
@@ -328,7 +418,9 @@ def result():
                     show_schema(info)
         if not s["sources"]:
             st.caption("No table references.")
-        if database == "Chinook":
+        if database == UPLOAD:
+            st.caption("Uploaded table · session only")
+        elif database == "Chinook":
             st.markdown("[Chinook dataset](https://github.com/lerocha/chinook-database)")
         else:
             st.caption("Synthetic ERP snapshot · data/build_erp.py")
@@ -387,7 +479,7 @@ def connect_provider():
                     st.rerun()
     st.caption(
         "The provider receives questions, schema, recent approved SQL and approved result rows. "
-        "The app saves questions and results on the server. Use sample data and keep secrets out of questions."
+        "Keep secrets and personal information out of your questions and uploads."
     )
 
 
@@ -400,13 +492,36 @@ def ask():
         (
             "Ask in your own words. Data queries pause for SQL review."
             if mode == "Live AI"
-            else "Choose a sample question or open the sidebar and select Live AI to ask in your own words."
+            else "Choose an example or select Live AI in the sidebar to ask in your own words."
         )
         if not c.state
         else "",
     )
     if c.pending:
         return
+    if dataset is not None:
+        columns = dict(dataset.permitted(role))
+        if mode == "Live AI":
+            st.caption(
+                "Live AI shares questions, column names, types and recent approved SQL with the provider. Approval also sends result rows."
+            )
+        with st.expander(f"Table dataset · {len(columns)} available columns"):
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {"File header": raw, "SQL column": name, "Type": kind}
+                        for raw, name, kind in dataset.columns
+                        if name in columns
+                    ]
+                ),
+                hide_index=True,
+                width="stretch",
+            )
+            st.caption(
+                "Blank cells become NULL. Dates stay as text. Use YYYY-MM-DD for date comparisons."
+            )
+        if len(columns) < len(dataset.columns):
+            st.caption("Some columns are hidden for the selected role.")
     options = list(examples(database, role))
     last = c.state.get("memory", [])
     follow = ""
@@ -424,7 +539,7 @@ def ask():
         if c.state.get("status") == "success" and ss.get("display_page") == page
         else st.container()
     )
-    with composer.form("ask", clear_on_submit=True):
+    with composer.form("ask_" + c.thread, clear_on_submit=True):
         q = st.text_input(
             "Question",
             value=c.state["question"]
@@ -454,7 +569,7 @@ def ask():
         propose(follow)
     if not c.state or ss.get("display_page") != page:
         st.subheader("Start exploring")
-        samples = [options[0], options[1], options[2]]
+        samples = options[:3]
         if THRESHOLD in options:
             samples = [
                 BALANCES,
@@ -467,6 +582,10 @@ def ask():
             ):
                 if col.button(title, icon=f":material/{icon}:", width="stretch", wrap=True):
                     propose(title)
+        if database != UPLOAD:
+            st.button(
+                "Use your own CSV or TSV", icon=":material/upload_file:", on_click=select_upload
+            )
         st.divider()
         st.subheader("How it works")
         for col, (title, text) in zip(
@@ -576,40 +695,41 @@ def evaluation():
     st.dataframe(pd.DataFrame(r["cases"]), hide_index=True, width="stretch")
 
 
-if c.pending and ss.get("display_page") != page:
-    st.info(f"Review the pending query in {ss.display_page}, or start a new conversation.")
-    st.stop()
-if page == "Audit":
-    heading(
-        "Audit trail",
-        "Latest 200 events for this browser session across demo roles. SQL literals are masked.",
-    )
-    st.dataframe(
-        pd.DataFrame(events(c.audit, role, ss.session_id)), hide_index=True, width="stretch"
-    )
-else:
-    {
-        "Ask": ask,
-        "Data quality": quality,
-        "Schema": schema,
-        "History": history,
-        "Evaluation": evaluation,
-    }[page]()
-if c.pending:
-    review_slot = st.empty()
-    with review_slot.container():
-        decision = review()
-    if decision:
-        review_slot.empty()
-        process(c.decide, *decision)
-else:
-    result()
-if page == "Ask" and not c.pending and c.state.get("memory"):
-    with st.expander("Recent conversation"):
-        for entry in c.state["memory"]:
-            st.text(entry["question"])
-            st.code(entry["sql"], language="sql")
-if c.steps and ss.get("display_page") == page:
-    with st.expander("Workflow steps"):
-        for n, step in enumerate(c.steps, 1):
-            st.caption(f"{n:02d}  ·  {step}")
+with use_dataset(dataset):
+    if c.pending and ss.get("display_page") != page:
+        st.info(f"Review the pending query in {ss.display_page}, or start a new conversation.")
+        st.stop()
+    if page == "Audit":
+        heading(
+            "Audit trail",
+            "Latest 200 events for this browser session across demo roles. SQL literals are masked.",
+        )
+        st.dataframe(
+            pd.DataFrame(events(c.audit, role, ss.session_id)), hide_index=True, width="stretch"
+        )
+    else:
+        {
+            "Ask": ask,
+            "Data quality": quality,
+            "Schema": schema,
+            "History": history,
+            "Evaluation": evaluation,
+        }[page]()
+    if c.pending:
+        review_slot = st.empty()
+        with review_slot.container():
+            decision = review()
+        if decision:
+            review_slot.empty()
+            process(c.decide, *decision)
+    else:
+        result()
+    if page == "Ask" and not c.pending and c.state.get("memory"):
+        with st.expander("Recent conversation"):
+            for entry in c.state["memory"]:
+                st.text(entry["question"])
+                st.code(entry["sql"], language="sql")
+    if c.steps and ss.get("display_page") == page:
+        with st.expander("Workflow steps"):
+            for n, step in enumerate(c.steps, 1):
+                st.caption(f"{n:02d}  ·  {step}")

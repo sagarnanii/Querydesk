@@ -1,12 +1,21 @@
 import sqlite3
 import time
 
-from .config import DATABASES, QUERY_TIMEOUT
+from .config import DATABASES, QUERY_TIMEOUT, UPLOAD
 from .guardrails import authorizer_for
+from .uploads import active_dataset
 
 
 def get_connection(database="Chinook"):
-    conn = sqlite3.connect(f"{DATABASES[database].as_uri()}?mode=ro", uri=True, timeout=3)
+    if database == UPLOAD:
+        dataset = active_dataset()
+        conn = sqlite3.connect(":memory:")
+        conn.deserialize(dataset.image)
+        conn.execute("PRAGMA temp_store=MEMORY")
+        if hasattr(sqlite3, "SQLITE_DBCONFIG_DQS_DML"):
+            conn.setconfig(sqlite3.SQLITE_DBCONFIG_DQS_DML, False)
+    else:
+        conn = sqlite3.connect(f"{DATABASES[database].as_uri()}?mode=ro", uri=True, timeout=3)
     conn.execute("PRAGMA query_only=ON")
     conn.execute("PRAGMA trusted_schema=OFF")
     return conn

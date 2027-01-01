@@ -6,7 +6,7 @@ from langgraph.types import interrupt
 
 from . import model
 from .catalog import checks, resolve, retrieve
-from .config import MAX_ATTEMPTS, MAX_EDITS, MAX_QUESTION_LENGTH
+from .config import MAX_ATTEMPTS, MAX_EDITS, MAX_QUESTION_LENGTH, UPLOAD
 from .formatting import display, label
 from .state import SQLAgentState
 from .tools import run_sql, schema_for
@@ -119,6 +119,7 @@ def generate_sql(state):
             re.search(
                 r"\b(email|salary|salaries|phone|payments?|invoices?|budget)\b", q, re.IGNORECASE
             )
+            and state["database"] != UPLOAD
             and state["role"] == "Analyst"
         ):
             return stop(
@@ -273,7 +274,8 @@ def generate_answer(state):
         detail = "  ·  ".join(f"{label(c)}  {display(v)}" for c, v in zip(cols, rows[0]))
         answer = detail if len(rows) == 1 else f"First of {len(rows)} displayed rows  ·  {detail}"
         if (
-            cols == ["supplier", "outstanding_inr"]
+            state["database"] == "ERP"
+            and cols == ["supplier", "outstanding_inr"]
             and not state["edits"]
             and not state.get("submitted_sql")
             and state["mode"] == "Offline"
@@ -285,7 +287,8 @@ def generate_answer(state):
                 f"{highest[0]} has the highest balance at ₹{highest[1]:,}."
             )
         elif (
-            cols == ["month", "revenue_inr"]
+            state["database"] == "ERP"
+            and cols == ["month", "revenue_inr"]
             and not state["edits"]
             and not state.get("submitted_sql")
             and state["mode"] == "Offline"

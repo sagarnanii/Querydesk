@@ -3,7 +3,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DATABASES = {"ERP": DATA / "enterprise.db", "Chinook": DATA / "Chinook.db"}
+UPLOAD = "Upload"
 TABLES = {
+    UPLOAD: {"dataset"},
     "ERP": {
         "Departments",
         "Employees",

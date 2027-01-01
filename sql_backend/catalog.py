@@ -3,7 +3,8 @@
 import json
 import re
 
-from .config import DATA
+from .config import DATA, UPLOAD
+from .uploads import upload_questions
 
 GLOSSARY = json.loads((DATA / "business_glossary.json").read_text())
 
@@ -139,12 +140,16 @@ GROUP BY a.ArtistId,a.Name ORDER BY revenue DESC,artist LIMIT 5""",
 
 
 def checks(database, role):
+    if database == UPLOAD:
+        return upload_questions(role)[1]
     if database == "Chinook":
         return MUSIC_CHECKS
     return ERP_CHECKS if role != "Analyst" else {}
 
 
 def examples(database, role):
+    if database == UPLOAD:
+        return upload_questions(role)[0]
     if database == "Chinook":
         return MUSIC
     return {**(PAYABLES if role != "Analyst" else {}), **SALES}
@@ -157,6 +162,13 @@ def normalize(question):
 def resolve(question, database, role, memory):
     """Resolve curated follow-ups against the last successful approved query."""
     candidates = {**examples(database, role), **checks(database, role)}
+    if database == UPLOAD:
+        # Sample-specific substitutions (e.g. "five" -> "5") can change column names.
+        query = question.strip(" .?!").casefold()
+        for title, sql in candidates.items():
+            if title.strip(" .?!").casefold() == query:
+                return title, sql
+        return question, ""
     q = normalize(question)
     for title, sql in candidates.items():
         if normalize(title) == q:

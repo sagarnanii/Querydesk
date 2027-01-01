@@ -17,6 +17,16 @@ If you have a working virtual environment, start it directly with `.venv/bin/str
 
 Start with **Enterprise ERP → Manager → Offline**. Choose **Show outstanding payments by supplier**, inspect the SQL, and click **Approve & execute**. Select **Only above ₹5 lakh** for the follow-up. Switch to **Data quality** to review exception queries. Changing role, database or engine clears the conversation and cancels pending reviews.
 
+## Upload a dataset
+
+Open **Upload dataset** in the sidebar, then choose one UTF-8 CSV or TSV with a header. For a spreadsheet, export one sheet as CSV UTF-8. The limits are 5 MB, 50,000 data rows, 64 columns and 500,000 cells. Each row may contain up to 60,000 bytes of values.
+
+- **Inspect the columns** under **Table dataset**. Query Desk converts headings to SQL identifiers and makes duplicate names unique. It infers integer, real and text columns. Blank cells become NULL. Mixed types, dates and codes with leading zeros stay as text. Use ISO dates and plain numbers for analysis.
+- **Offline** builds examples from the visible columns, including counts, numeric summaries and grouped totals. **Data quality** checks for missing values and duplicate rows across the visible columns. Review and edit the SQL before running it.
+- **Live AI** supports free-form questions and follow-ups. Try the [delivery sample](data/deliveries.csv) and ask “Which hub handled the most parcels?” Then ask “For that hub, how many parcels took more than two days?” The verified totals are 150 parcels for Kochi and 110 taking more than two days.
+
+Each uploaded file gets a separate in-memory SQLite table named `dataset`. Replacing or removing it clears the conversation and pending approval. Switching to a sample database discards the upload. Upload conversations use in-memory checkpoints and skip the disk audit log. The role filters cover known column names only and cannot identify all sensitive information. Use non-sensitive data. Live AI shares the question, permitted schema and recent approved context with the provider. Approving an AI query also sends its returned rows for summarization.
+
 ## How questions become results
 
 ```mermaid
