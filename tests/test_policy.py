@@ -170,3 +170,37 @@ def test_preaggregated_details_are_allowed():
         "Manager",
     )
     assert r["rows"] == [(2328.6, 2328.6)]
+
+
+def test_combined_overspend_with_department_attributes():
+    sql = """
+    WITH dept_spend AS (
+        SELECT d.department_id, d.department, d.budget_inr, SUM(p.amount_inr) AS spend
+        FROM Departments d LEFT JOIN Purchase_Orders p ON d.department_id=p.department_id
+        WHERE p.ordered_on >= '2025-01-01' AND p.ordered_on < '2026-01-01'
+        GROUP BY d.department_id, d.department, d.budget_inr
+    ), over_budget AS (
+        SELECT spend, budget_inr, spend - budget_inr AS excess
+        FROM dept_spend WHERE spend > budget_inr
+    )
+    SELECT SUM(spend), SUM(budget_inr), SUM(excess),
+           ROUND(100.0 * SUM(excess) / NULLIF(SUM(budget_inr), 0), 2)
+    FROM over_budget"""
+    assert run_sql(sql, "ERP", "Manager")["rows"] == [(7353000, 5220000, 2133000, 40.86)]
+
+
+@pytest.mark.parametrize(
+    "grouping",
+    [
+        "d.department_id, p.po_id",
+        "d.department_id, d.department, p.supplier_id",
+        "p.department_id, p.ordered_on",
+        "d.department_id, substr(p.ordered_on,1,7)",
+    ],
+)
+def test_budget_still_blocked_when_orders_split_departments(grouping):
+    sql = f"""WITH grouped AS (
+        SELECT d.budget_inr FROM Departments d JOIN Purchase_Orders p
+        ON d.department_id = p.department_id GROUP BY {grouping}
+    ) SELECT SUM(budget_inr) FROM grouped"""
+    assert "Double counting" in run_sql(sql, "ERP", "Manager")["error"]

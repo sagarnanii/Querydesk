@@ -34,14 +34,31 @@ def _amounts(expr, refs):
                 yield src.amounts[name]
 
 
-def _project(scope, refs, grain):
+def _one_row_per_key(scope, refs, header, grain):
     group = scope.expression.args.get("group")
-    grouped = bool(
-        group
-        and len(group.expressions) == 1
-        and isinstance(group.expressions[0], exp.Column)
-        and group.expressions[0].name.lower() == grain
+    if not group or not all(isinstance(c, exp.Column) for c in group.expressions):
+        return False
+    if grain not in {c.name.lower() for c in group.expressions}:
+        return False
+    if len(group.expressions) == 1:
+        return True
+    # Adding attributes of the same keyed row (e.g. department and budget)
+    # cannot split that row. A detail field such as po_id can, so require
+    # every extra field to come from the same explicit base-table alias.
+    qualifiers = {c.table.lower() for c in group.expressions}
+    if len(qualifiers) != 1 or "" in qualifiers:
+        return False
+    alias = next(iter(qualifiers))
+    if any(src.amounts for key, src in refs.items() if key != alias):
+        return False
+    return any(
+        key.lower() == alias and isinstance(obj, exp.Table) and obj.name.lower() == header
+        for key, (_, obj) in scope.selected_sources.items()
     )
+
+
+def _project(scope, refs, header, grain):
+    grouped = _one_row_per_key(scope, refs, header, grain)
     result = Source(detail=any(s.detail for s in refs.values()) and not grouped)
     for i, expr in enumerate(scope.expression.selects):
         if expr.is_star:
@@ -83,4 +100,4 @@ def check_business_rules(tree):
                     raise ValueError(
                         "Double counting risk. Aggregate detail values by key before joining or use line-level amounts."
                     )
-            derived[scope] = _project(scope, refs, grain)
+            derived[scope] = _project(scope, refs, header, grain)
