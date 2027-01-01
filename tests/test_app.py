@@ -274,6 +274,34 @@ def test_all_single_row_metrics_are_visible(ui):
     ]
 
 
+def test_blocked_live_followup_is_editable(ui, monkeypatch):
+    from sql_backend import model
+    from sql_backend.state import SQLGeneration
+
+    monkeypatch.setattr(model, "configured", lambda: ["Gemini"])
+    attempts = []
+
+    def blocked(payload):
+        attempts.append(payload)
+        query = "WITH ranked AS (SELECT 1 UNION SELECT 2) SELECT * FROM ranked"
+        return SQLGeneration(action="query", query=query, message="", explanation=""), {
+            "provider": "Gemini",
+            "model": "test",
+            "tokens": 1,
+            "cost": None,
+        }
+
+    monkeypatch.setattr(model, "request", blocked)
+    widget(ui.radio, "Query engine").set_value("Live AI").run()
+    question = "Combine the two fastest growing regions"
+    widget(ui.text_input, "Question").set_value(question)
+    widget(ui.button, "Ask AI").click().run()
+    assert not ui.exception and not ui.metric and not ui.text_area
+    assert len(attempts) == 3 and "conditional aggregation" in attempts[1]
+    assert "UNION" in ui.error[0].value
+    assert widget(ui.text_input, "Question").value == question
+
+
 def test_measure_selection():
     from sql_backend.visualization import default_measures
 

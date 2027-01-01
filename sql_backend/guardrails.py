@@ -33,12 +33,16 @@ def parse_select(query):
     if not query.strip() or len(query) > 10000 or "\x00" in query:
         raise ValueError("Provide a non-empty query of at most 10,000 characters.")
     statements = sqlglot.parse(query, read="sqlite")
-    if len(statements) != 1 or not isinstance(statements[0], exp.Select):
+    tree = statements[0] if len(statements) == 1 else None
+    if tree is not None and tree.find(exp.SetOperation) is not None:
+        raise ValueError(
+            "UNION, INTERSECT and EXCEPT are disabled, including inside CTEs. "
+            "Use joins or conditional aggregation with SUM(CASE WHEN ... THEN ... ELSE 0 END)."
+        )
+    if tree is None or not isinstance(tree, exp.Select):
         raise ValueError("Only one SELECT statement is allowed.")
-    tree = statements[0]
     if any(
-        isinstance(n, (exp.DML, exp.DDL, exp.Command, exp.Into, exp.SetOperation, exp.Pragma))
-        for n in tree.walk()
+        isinstance(n, (exp.DML, exp.DDL, exp.Command, exp.Into, exp.Pragma)) for n in tree.walk()
     ):
         raise ValueError("Only read-only SELECT queries are supported.")
     if any(cte.args.get("recursive") for cte in tree.find_all(exp.With)):

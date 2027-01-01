@@ -59,6 +59,12 @@ AVAILABLE ACTIONS:
 SQL RULES:
 
 - Generate exactly one SELECT statement.
+- Non-recursive CTEs are allowed. Never use UNION, UNION ALL, INTERSECT or EXCEPT,
+  even inside CTEs and subqueries. For comparisons across periods, prefer one
+  grouped SELECT with a SUM(CASE WHEN ... THEN ... ELSE 0 END) for each period.
+- For combined growth of the top N, rank and limit the groups first, then
+  compute growth from their summed values. Use 100.0 and NULLIF(base, 0)
+  for percentages. Round the displayed result after calculating it.
 - Use only the authorized database schema.
 - Never generate INSERT, UPDATE, DELETE, DROP,
   ALTER, CREATE, ATTACH or PRAGMA statements.

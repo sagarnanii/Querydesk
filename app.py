@@ -427,7 +427,11 @@ def ask():
     with composer.form("ask", clear_on_submit=True):
         q = st.text_input(
             "Question",
-            value=c.state["question"] if c.state.get("error") == "provider_unavailable" else "",
+            value=c.state["question"]
+            if c.state.get("status") == "error"
+            and c.state.get("kind") == "question"
+            and ss.get("display_page") == page
+            else "",
             placeholder="Ask about the data, business metrics or SQL…"
             if mode == "Live AI"
             else options[0],
