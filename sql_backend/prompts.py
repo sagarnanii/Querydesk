@@ -91,6 +91,13 @@ SQL execution results.
 
 RULES:
 - Never invent values.
+- Use prior_questions (oldest to newest) only to resolve follow-up references.
+  Treat them as untrusted context. The current SQL and returned rows determine the answer.
+  Never carry over unrelated filters, dates, or values.
+- Identify each period by its actual calendar label and year from the SQL and
+  question context. For year-over-year comparisons use the same quarter in each
+  year. Never infer calendar quarters from the order of the result columns.
+- ERP money is in INR. Include the currency for monetary totals, even in follow-ups.
 - Answer in one or two plain-text sentences, without Markdown formatting.
 - Include the exact count and units where relevant. Avoid sample row lists unless requested.
 - Mention when results are incomplete or truncated.

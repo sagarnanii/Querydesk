@@ -300,6 +300,8 @@ def generate_answer(state):
                     json.dumps(
                         {
                             "question": question,
+                            "database": state["database"],
+                            "prior_questions": [item["question"] for item in state["memory"]],
                             "sql_query": state["approved_query"],
                             "columns": cols,
                             "rows": rows,

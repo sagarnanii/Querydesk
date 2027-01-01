@@ -35,6 +35,9 @@ def test_reviewed_queries_and_followups(chain, tmp_path, monkeypatch):
         usage = {"provider": "Gemini", "model": "recorded", "tokens": None, "cost": None}
         if answer:
             assert payload["rows"] == expected[key]
+            assert payload["database"] == "ERP"
+            assert payload["prior_questions"] == [turn["question"] for turn in prior]
+            assert payload["sql_query"] == case["sql"]
             assert not payload["truncated"]
             if case["answer"] is None:
                 raise RuntimeError("Summary unavailable")
