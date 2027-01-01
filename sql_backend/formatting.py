@@ -4,7 +4,10 @@ import re
 
 
 def label(column):
-    text = column.replace("_", " ").capitalize()
+    # Chinook uses names such as BillingCountry. ERP uses snake_case.
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", column)
+    text = words.replace("_", " ").capitalize()
+    text = re.sub(r"\bid\b", "ID", text, flags=re.IGNORECASE)
     return re.sub(r"\binr\b", "(INR)", text, flags=re.IGNORECASE)
 
 

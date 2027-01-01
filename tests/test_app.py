@@ -9,6 +9,7 @@ from data.build_erp import build
 from evaluations.run import evaluate
 from sql_backend import audit
 from sql_backend.config import DATABASES, ROOT
+from sql_backend.formatting import label
 from sql_backend.visualization import chart_options, csv_bytes, figure
 
 
@@ -100,6 +101,13 @@ def test_ui_fixed_role(tmp_path, monkeypatch):
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
     assert not app.exception and "Demo role" not in [s.label for s in app.selectbox]
     assert "Audit" not in app.radio(key="page").options
+
+
+def test_result_labels_for_both_databases():
+    assert label("BillingCountry") == "Billing country"
+    assert label("InvoiceLineId") == "Invoice line ID"
+    assert label("invoice_id") == "Invoice ID"
+    assert label("remaining_balance_inr") == "Remaining balance (INR)"
 
 
 def test_graph_options_and_csv():

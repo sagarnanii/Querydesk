@@ -386,7 +386,8 @@ def connect_provider():
                 else:
                     st.rerun()
     st.caption(
-        "Questions, schema, recent approved SQL and approved result rows are shared with the connected provider. Use sample data."
+        "The provider receives questions, schema, recent approved SQL and approved result rows. "
+        "The app saves questions and results on the server. Use sample data and keep secrets out of questions."
     )
 
 
@@ -399,7 +400,7 @@ def ask():
         (
             "Ask in your own words. Data queries pause for SQL review."
             if mode == "Live AI"
-            else "Choose a sample or enter a question. Review the SQL before it runs."
+            else "Choose a sample question or open the sidebar and select Live AI to ask in your own words."
         )
         if not c.state
         else "",
